@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+import numpy as np
+
+from pyzefir.model.exceptions import NetworkValidatorException
+from pyzefir.model.network_element import NetworkElement
+from pyzefir.model.validation_exception_collector import ValidationExceptionCollector
+
+_logger = logging.getLogger(name=__name__)
+
+if TYPE_CHECKING:
+    from pyzefir.model.network import Network
+
+
+@dataclass
+class DemandChunk(NetworkElement):
+    """
+    Demand chunk parameters
+    """
+
+    tag: str
+    """
+    Demand chunk tag
+    """
+    energy_type: str
+    """
+    Demand chunk energy type
+    """
+    periods: np.ndarray
+    """
+    Periods array with shape (n_periods, 2) where each row contains hour index of period_start and period_end
+    """
+    demand: np.ndarray
+    """
+    2D matrix with shape (n_periods, n_years), indicates energy demand for every period in every year
+    """
+
+    def _validate_periods_and_demand(
+        self,
+        exception_collector: ValidationExceptionCollector,
+        network: Network,
+    ) -> None:
+        """
+        Validate periods and demand parameters
+            - check if periods and demand have the same length
+            - check if periods have 2 columns
+            - check if periods are in the format (start, end)
+            - check if demand has n_years columns
+            - check if periods are type of int
+            - check if demand is type of float
+
+        Args:
+            exception_collector (ValidationExceptionCollector): List of exceptions
+                to which new exceptions will be added
+            network (Network): Network object to which this object belongs
+        """
+        if len(self.periods) != len(self.demand):
+            exception_collector.append(
+                NetworkValidatorException(
+                    f"Length of periods ({len(self.periods)}) and demand ({len(self.demand)}) should be the same"
+                )
+            )
+
+        if self.periods.shape[1] != 2:
+            exception_collector.append(
+                NetworkValidatorException(f"Periods should have 2 columns, not {self.periods.shape[1]}")
+            )
+        elif not np.array(self.periods[:, 0] < self.periods[:, 1]).all():
+            exception_collector.append(
+                NetworkValidatorException("Periods should be in the format (start, end), not (end, start)")
+            )
+
+        if self.demand.shape[1] != network.constants.n_years:
+            exception_collector.append(
+                NetworkValidatorException(
+                    f"Demand should have {network.constants.n_years} columns, not {self.demand.shape[1]}"
+                )
+            )
+
+        if not np.issubdtype(self.periods.dtype, np.integer):
+            exception_collector.append(
+                NetworkValidatorException(f"Periods should be type of int, not {self.periods.dtype}")
+            )
+
+        if not np.issubdtype(self.demand.dtype, np.floating) and not np.issubdtype(self.demand.dtype, np.integer):
+            exception_collector.append(
+                NetworkValidatorException(f"Demand should be type of float, not {self.demand.dtype}")
+            )
+        _logger.debug("Validate periods and demands: OK")
+
+    def validate(self, network: Network, exception_collector: ValidationExceptionCollector) -> None:
+        """
+        Validate DemandChunk.
+            - validates if tag is correct type and present in network
+            - validates if energy type is correct type and present in network
+            - validates periods attribute
+            - validates demand attribute
+
+        Args:
+            network (Network): Network object to which this object belongs
+
+        Raises:
+            NetworkValidatorExceptionGroup: If any of the validation fails
+        """
+        _logger.debug("Validating demand chunk object: %s...", self.name)
+        if isinstance(self.tag, str):
+            if self.tag not in {
+                *[tag for gen in network.generators.values() for tag in gen.tags],
+                *[tag for stor in network.storages.values() for tag in stor.tags],
+            }:
+                exception_collector.append(NetworkValidatorException(f"Tag {self.tag} is not defined in the network"))
+        else:
+            exception_collector.append(
+                NetworkValidatorException(f"Tag {self.tag} should be type of str, not {type(self.tag).__name__}")
+            )
+
+        if isinstance(self.energy_type, str):
+            if self.energy_type not in network.energy_types:
+                exception_collector.append(
+                    NetworkValidatorException(f"Energy type {self.energy_type} is not defined in the network")
+                )
+        else:
+            exception_collector.append(
+                NetworkValidatorException(
+                    f"Energy type {self.energy_type} should be type of str, not {type(self.energy_type).__name__}"
+                )
+            )
+
+        self._validate_periods_and_demand(exception_collector, network)
+        _logger.debug("Demand chunk %s validation: Done", self.name)

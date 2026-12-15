@@ -1,0 +1,127 @@
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from pyzefir.model.validation_exception_collector import ValidationExceptionCollector
+from tests.unit.model.test_network_elements.helpers import validate_and_raise
+
+from pyzefir.model.exceptions import NetworkValidatorException
+from pyzefir.model.network import Network
+from pyzefir.model.network_elements.emission_fee import EmissionFee
+from tests.unit.defaults import (
+    CO2_EMISSION,
+    ELECTRICITY,
+    HEATING,
+    PM10_EMISSION,
+    default_network_constants,
+)
+
+
+@pytest.fixture()
+def network() -> Network:
+    return Network(
+        energy_types=[ELECTRICITY, HEATING],
+        network_constants=default_network_constants,
+        emission_types={CO2_EMISSION, PM10_EMISSION},
+    )
+
+
+@pytest.fixture()
+def price_value() -> pd.Series:
+    return pd.Series(data=[142.34, 251.32, 566.11, 102.88])
+
+
+def test_emission_fee_init(price_value: pd.Series) -> None:
+    emission_fee = EmissionFee(
+        name="ETS1_init",
+        emission_type=CO2_EMISSION,
+        price=price_value,
+    )
+    assert isinstance(emission_fee, EmissionFee)
+    assert emission_fee.name == "ETS1_init"
+    assert emission_fee.emission_type == CO2_EMISSION
+    assert emission_fee.price.equals(other=price_value)
+
+
+def test_emission_fee_called_validators(network: Network, mocker: Any, price_value: pd.Series) -> None:
+    emission_fee = EmissionFee(
+        name="ETS1_mock_validation",
+        emission_type=CO2_EMISSION,
+        price=price_value,
+    )
+    validate_series_mock = mocker.patch("pyzefir.model.network_elements.emission_fee.validate_series")
+    emission_fee.validate(network, ValidationExceptionCollector())
+    validate_series_mock.assert_called_once_with(
+        name="EmissionFee",
+        series=emission_fee.price,
+        length=network.constants.n_years,
+        exception_collector=ValidationExceptionCollector(),
+        index_type=np.integer,
+        values_type=np.floating,
+        allow_null=False,
+    )
+    emission_fee.emission_type = "CO"
+    with pytest.raises(NetworkValidatorException):
+        validate_and_raise(emission_fee, network)
+
+
+@pytest.mark.parametrize(
+    "emission_type, price",
+    (
+        pytest.param(CO2_EMISSION, pd.Series([0.1, 0.1, 0.1, 0.1]), id="CO2_Series"),
+        pytest.param(PM10_EMISSION, pd.Series([0.2, 4.1, 2.1, 2.0]), id="PM10_Series"),
+        pytest.param(PM10_EMISSION, pd.Series(np.zeros(4)), id="PM10_Series_zeroes"),
+    ),
+)
+def test_emission_fee_validation(network: Network, emission_type: str, price: pd.Series) -> None:
+    emission_fee = EmissionFee(name="ETS_validation", emission_type=emission_type, price=price)
+    emission_fee.validate(network=network, exception_collector=ValidationExceptionCollector())
+
+
+@pytest.mark.parametrize(
+    "emission_type, price, error_msg",
+    (
+        pytest.param(
+            "SO2",
+            pd.Series(data=[0.1, 0.1, 0.1, 0.1]),
+            "Emission type: SO2 does not exist in the network",
+            id="SO2 emission",
+        ),
+        pytest.param(
+            CO2_EMISSION,
+            pd.Series(data=[0.1, 0.5, 0.4, 0.12, 0.5, 0.41, 0.1]),
+            "EmissionFee must have 4 values",
+            id="Price lenght more than n_years",
+        ),
+        pytest.param(
+            CO2_EMISSION,
+            pd.Series(data=[0.5, 0.5, 0.5, 0.5], index=[0.1, 0.2, 0.3, 0.4]),
+            "EmissionFee index type is float64 but should be integer",
+            id="Price index not int",
+        ),
+        pytest.param(
+            CO2_EMISSION,
+            pd.Series(data=[15, 25, 25, 22]),
+            "EmissionFee type is int64 but should be floating",
+            id="Price values int not float",
+        ),
+        pytest.param(
+            CO2_EMISSION,
+            pd.Series(data=[0.2, 0.1, np.nan, 0.4]),
+            "EmissionFee must not contain null values",
+            id="Price contain nulls",
+        ),
+    ),
+)
+def test_emission_fee_validation_fails(
+    network: Network,
+    emission_type: str,
+    price: pd.Series,
+    error_msg: str,
+) -> None:
+    emission_fee = EmissionFee(name="ETS", emission_type=emission_type, price=price)
+    with pytest.raises(NetworkValidatorException) as excinfo:
+        validate_and_raise(emission_fee, network)
+    assert str(excinfo.value.exceptions[0]) == error_msg

@@ -1,0 +1,208 @@
+# Changelog
+
+## [0.6.0] - 2026-12-15
+
+### Changes
+- ## CHANGELOG bullets (from checked commits)
+- Refactored cost parameters method
+- Compensation constraint fix, problem with last hour in the interval
+- fix hash commit dump to dump only when flag is passed
+- Fixed aggregation build and life time
+
+### CI
+- add priv-pub release workflows, addition RUN TESTS Variable
+- add priv-pub release workflows (model A)
+
+### Features
+- Update documentation
+- New representation of Clifford algebra, linear iteration methods update
+- Allow optional spreadsheet
+- Config snapshot feature
+- **objective builder,network aggregator:** update discount rate logic
+- Add documentation and docstrings to project
+- Add parameters to not raises exception, just log error during network validation
+- Add optional milp implementation to chosen storage types
+- Add Option of disabling dump energy for certain generator types
+- Add Load shifting new features
+- Add possibility assign capacity bound to all aggregates or just specific aggregate or agg
+- Add dump gurobi solver params after calc
+- Add LP dump for models
+- Add binary exporter (FeatherExporter)
+- Add ens penalization per energy type to model
+- Add GitInfoDumper
+- Add MR description templates and update sqush commit message template at gitlab
+- Change emission reduction type and handle creation of energytype to get always pd.Series based on float and n years
+- new gurobi version MR changed: 1. Updated gurobi ver from 10 to 11
+- Add loggers to structure creator and validate input data files
+- Add the option to pass efficiency for generator type as a series from new xlsx file generator type efficiency
+- Add solutions regarding the care of solar configurations and fix realated with initialize the computation process directly through the python libraries
+- Add generator biding attribute to Generator class and handle it in model constraints also handle generator binding in structure creator
+
+### Documentation
+- Update changelog after merge with branch to merge
+- remove licenses.
+
+### Chores
+- add flags that can switch on/off discount rates.
+- fix info dumper for tests
+- fix to numpy() for emmission fee
+- Include discount objective builders in scenario parameters
+- add discount factors to objectives builders
+- add discount objective builders flags to config read, update OptConfig
+- ruff format changes.
+
+### Bug Fixes
+- write git info file when repository metadata is unavailable
+- **test custom solver args:** Fix tests to work on different envs
+- Changing license from AGPL3 to MIT
+- Add independ in technology order in cost parameters
+- Storage results dump
+- Change capacity bound validator left coeff
+- wrong name printed in exception
+- [Computational Engine Memory Complexity Optimization]
+- explicitly dump sol file for Gurobi
+- add if when pivot df is empty
+- update changelong
+- switch max with min in energy element parser
+- Split capex dump into global and local
+- Fix sc inner lines
+- Add transmission loss and transmission fee to inner lines
+- Add to config flag which indicates to store xlsx results or not \[optional flag\]
+- Changed matrix indexing in capex constraints
+- Update docs
+- Set generator type efficiency as optional xlsx
+- Not forcing a spreadsheet named "LBS TO SUBSYSTEMS" in the configuration.xlsx file in structure creator
+- Adding variable casting to the appropriate attribute related to typing in a given Network Element class while the parser is running.
+
+### Tests
+- fix issue when comparing different files copied from other OS
+- add objective builder discount switch coverage
+
+### Refactoring
+- Formatting
+- Ens penalty cost in config, no numeric tolerance in constraints
+- Add new dsr validatation to NetworkValidatior and extend shift minus and shift plus parameters placeholders into bus range.
+
+# CHANGELOG
+
+All notable changes to this project will be documented in this file.
+
+The format is based on **Keep a Changelog**  
+https://keepachangelog.com/en/1.1.0/
+
+This project adheres to **Semantic Versioning**  
+https://semver.org/
+
+---
+
+## [Unreleased] - 2026-08-25
+
+### Added
+- **Disjunctive Generation and Capacity**: Added support for grouping generators into tagged left/right alternatives and enforcing mutually exclusive generation or installed capacity. Disjunctive generation supports `milp`, `cleaning`, `simple_linearization`, `even`, and `odd` methods; disjunctive capacity supports `milp`.
+- **Advanced Storage Switching Methods**: Extended `generation_load_method` for storage types with `cleaning`, `simple_linearization`, `even`, and `odd` methods in addition to `milp`, preventing simultaneous charging and discharging through iterative or Fourier-based linearizations.
+- **Fourier-Based Linearization**: Added optional `parameters.fourier_data` configuration for loading Fourier transform settings from an Excel workbook selected by the configured hour-sample length.
+- **Disjunctive Configuration Validation**: Added network validation for disjunctive generator definitions, including allowed methods, consistent methods within a tag, valid `left`/`right` labels, and the presence of units on both sides of every tag.
+
+### Changed
+- **Discount Rate** - The discount rate is now being taken into account when calculating objective functions.
+- **Discount Rate Aggregation**: Changed the aggregation method for `discount_rate` from arithmetic mean to compounded rate calculation.
+- **Storage MILP Bounds**: Replaced the fixed large upper bound used by storage MILP switching constraints with capacity-based bounds derived from configured global and local storage limits.
+- **Switching Methods**: Unified generator disjunctive and storage generation/load method names under the shared `AllowedSwitchingMethods` set.
+
+## [0.5.0] - 2024-12-16
+
+### Added
+- **Storage Types**: Added optional MILP implementation for calculating load and generation constraints for specific storage types. New spreadsheet `Storage Calculation Settings` added to configure MILP constraints.
+- **Generator Types**: Added option to disable dump energy for specific generator types. A new `disable_dump_energy` column was added to the `generator_type.xlsx` file.
+- **Load Shifting**: Added new features for load shifting, including updated constraints and objective related to `shift_plus` variables.
+- **Capacity Bounds**: Enhanced the ability to assign capacity bounds to all aggregates or specific aggregates.
+- **Gurobi Solver**: Added option to export Gurobi solver parameters after calculation. A new flag `export_gurobi_parameters` was added to the `config.ini` file.
+- **LP Dump**: Added functionality to dump LP models before solving them.
+- **Binary Exporter**: Introduced FeatherExporter to dump results in Feather binary format. A new flag feather_results in config.ini enables this feature. (ZPS-1178)
+- **ENS Penalization**: Added support for varying ENS (Energy Not Supplied) penalizations by energy type. Changes include a new spreadsheet (ENS Penalization) in Scenario.xlsx and a new ens_penalization.xlsx file in the structure creator directory. (ZPS-1158, ZPS-1167)
+- **Git Info Dumper**: Added GitInfoDumper to save commit and diff information in a git_info.txt file during postprocessing. (ZPS-942)
+- **Power Reserve Version Update**: Modified `GENERATION_ENERGY_LOSSES_CONSTRAINT` to include a new variable `gen_reserve_et` for handling power reserves, ensuring generation calculations respect the reserve constraint. Added corresponding tests.
+- **Validator Fix**: Corrected the `_validate_power_reserves_tags` function to ensure proper validation of power reserves and updated network validation tests.
+- **Cost Parameters Method Refactor**: Refactored the cost parameters handling function to resolve edge cases and ensure strict data merging.
+- **License Change**: Changed the license from AGPL3 to MIT and updated relevant files.
+- **Technology Order Issue**: Fixed the issue where two data frames were concatenated without a specified key. Changed `pd.concat` to `pd.merge` to correctly handle merging and remove duplicates.
+- **Documentation and Docstrings**: Added documentation and detailed docstrings throughout the codebase, using Sphinx to automatically generate HTML documentation.
+- **Validation Logging**: Added a configuration option to `config.ini` to allow logging errors without raising exceptions during network validation.
+- **Storage Results Dump**: Fixed an issue where storage generation results were not being generated properly. Adjusted results to account for efficiency. Added new method `calculate_storage_adjusted_generation` and refactored tests.
+
+### Fixed
+- **Compensation Constraint**: Fixed issue with missing summation in compensation constraint, which caused errors for the last hour in the interval.
+- **Capacity Bound Validator**: Updated the capacity bound validator to check if the left coefficient is positive or negative.
+- **Exception Handling**: Fixed incorrect exception message when ScenarioData load fails.
+- **CLI Run Dump Flag**: Modified CLI to only dump git_info when explicitly requested via a flag. (None)
+- **Feather Config Validation**: Fixed validation issues when using Feather format in the configuration. (None)
+- **Aggregation Build and Lifetime**: Corrected aggregation of build and lifetime values for generator and storage types. (ZPS-1169)
+- **Solution Dump for Gurobi**: Ensured that the .sol file is correctly dumped when using Gurobi as a solver. (ZPS-903)
+- **Computational Engine Memory Optimization**: Reduced memory complexity for generator, demand chunk, and bus variables, making the engine more efficient for large models. (ZPS-1141)
+- **Power Reserves Validation**: Updated the power reserves validation mechanism and fixed related validation tests.
+- **Cost Parameters Handling**: Refined the cost parameters function to handle edge cases and improve data merging.
+- **Storage Generation Results**: Corrected the storage generation results calculation to reflect accurate energy production, accounting for efficiency.
+
+### Changes
+- **Aggregation Method**: Corrected the aggregation method and curtailment calculation to ensure accurate results.
+- Updated xarray dependency from 2023.12.0 to 2024.6.0 to resolve linopy errors. (None)
+- Upgraded linopy to version 0.3.13, which resolves issues with .sol file generation. (ZPS-903)
+
+
+
+
+
+## [0.4.32] - 2024-12-03
+
+### Fixed
+- Update xarray dependency to 2024.6.0
+
+## [0.4.31] - 2024-11-27
+
+### Fixed
+- Fix in power reserves tag validation
+
+## [0.4.30] - 2024-06-27
+### Added
+- Added optional parameter generator_capacity_cost in config file; if set to 'netto', capex and opex is calculated from installed power, if set to 'brutto', capex is calculated from "brutto" power (power in fuel); by default generator_capacity_cost is set to 'brutto'. Note: power (in both: model input and model output) is still “brutto” power (in fuel, not installed power).
+- Function for aggregating years. The level of aggregation can be set using the "n_years_aggregation" parameter in the config file. Method for calculating values for aggregates can be set using the "aggregation_method" parameter.
+- Added new feature - capacity bound. It allows user to add a constraint of the type P_A <= P_B, where P_A and P_B is a capacity of two generators or storages. It can be added via the Network class (Network.capacity_bounds) or by specifying Capacity Bounds tab in the excel containing scenario data. Capacity Bound sheet should contain 4 columns: left_tech, sense, right_tech and (optional) left_coeff. Columns left_tech and right_tech are references to technology names specified in sheets: structure / Generators or structure / Storages. Column sense can have two values EQ or LEQ, which means (equal) or (less equal). Last column, left_coeff can be left empty, by default is set to 1.0, it contains the coefficient. For each row, the following constraint is added to the model: CAP_{left_tech} * coeff <sense> CAP_{right_tech}, where <sense> can be = or <=.
+- Added feature that allows user to specify the type of generation fraction constraint. There are two types: ‘yearly’ or ‘hourly’. If set to ‘yearly’, fraction is computed for whole year, if it is set to ‘hourly', constraint for generation_fraction is added for each hour.
+
+
+### Fixed
+- The calculation of the objective function now takes into account the weight for each individual year.
+
+### Changed
+- The guroby pi solver package has been upgraded to version 11 from version 10
+- In scenario excel there is a new sheet ‘Yearly Emission Reduction’, which allows user to define different values of emission_reduction parameter for any generator_type and any year. This feature is helpful if, for example, you are modelling a small area that is connected to grid, and you want to assume, that in years average emission per kWh will change.
+- Introduction of a parameter analogous to the "power utilization" parameter used to determine the same limitation in the model, only with the opposite inequality sign. This parameter is intended to force the minimum (percentage) use of power (in fuel) of a given type of generator over time.
+- Split ramp parameter into two (independent) parameters: ramp_up & ramp_down. If ramp_up is specified for a given generator_type, the following constraint is added (for each generator of that type): gen[h+1] - gen[h] <= P_{installed} * ramp_up. If ramp_down is specified, analogously: gen[h] - gen[h+1] <= P_{installed} * ramp_down is added.
+- Generation fraction parameters implementation change - added class GenerationFraction(NetworkElement), in Network class there is a new field generation_fractions.
+
+
+## [0.4.1] - 2024-03-14
+### Added
+
+- Implemented new way of logging
+- Numeric tolerance added to configuration
+
+### Fixed
+- Fixed balancing and scenario constraints
+- Fixed capex calculations methods
+
+### Changed
+- Structure Creator implementation changed
+
+
+## [0.3.0] - 2024-02-16
+
+### Added
+
+- Support for open source solvers via linopy
+
+### Fixed
+- Fix structure creator
+
+### Changed
+- Use of pyproject.toml for project setup

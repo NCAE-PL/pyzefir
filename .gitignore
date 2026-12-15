@@ -1,0 +1,54 @@
+# ---------------- PYTHON ----------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# ---------------- ENVIRONMENTS ----------------
+.env
+.env.*
+.venv/
+venv/
+ENV/
+env/
+
+# ---------------- UV ----------------
+.uv/
+uv.lock
+
+# ---------------- BUILD / PACKAGING ----------------
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ---------------- TEST / COVERAGE ----------------
+.pytest_cache/
+.coverage
+htmlcov/
+.cache/
+
+# ---------------- TYPE CHECKING ----------------
+.mypy_cache/
+.pytype/
+
+# ---------------- NOTEBOOKS ----------------
+.ipynb_checkpoints/
+*.ipynb
+
+# ---------------- IDE ----------------
+.idea/
+.vscode/
+
+# ---------------- OS ----------------
+.DS_Store
+Thumbs.db
+
+# ---------------- LOGS ----------------
+*.log
+
+# ---------------- TEMP FILES ----------------
+*.tmp
+*.swp
+*.bak

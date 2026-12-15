@@ -1,0 +1,110 @@
+[project]
+name = "pyzefir"
+dynamic = ["version"]
+requires-python = ">=3.11,<3.12"
+authors = [
+    { name = "Narodowe Centrum Badań Jądrowych", email = "office@idea.edu.pl" },
+    { name = "NCAE", email = "ncae@example.com" }
+]
+readme = "README.md"
+license = { file = "LICENSE" }
+classifiers = [
+   "Environment :: Console",
+   "Intended Audience :: Science/Research",
+   "License :: OSI Approved :: MIT License",
+   "Natural Language :: English",
+   "Operating System :: OS Independent",
+   "Programming Language :: Python :: 3.11",
+   "Topic :: Scientific/Engineering",
+]
+description = "Module for energy usage and costs optimization."
+dependencies = [
+    "numpy~=1.24.2",
+    "pandas==2.0.1",
+    "networkx~=3.0",
+    "setuptools==67.8.0",
+    "matplotlib~=3.7.1",
+    "openpyxl==3.1.2",
+    "bidict~=0.22.1",
+    "scipy~=1.11.1",
+    "click~=8.1.6",
+    "sanitize-filename~=1.2.0",
+    "XlsxWriter~=3.1.2",
+    "linopy==0.3.13",
+    "xarray~=2024.6.0",
+    "GitPython==3.1.43",
+    "pyarrow==17.0.0"
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "pytest-cov",
+    "highspy~=1.5.3",
+]
+
+dev = [
+    "pre-commit",
+    "ruff",
+    "mypy",
+    "pytest==7.4.4",
+    "pytest-cov~=4.0.0",
+    "pytest-mock~=3.11.1",
+    "pytest-lazy-fixture~=0.6.3",
+    "pytest-xdist~=3.5.0",
+    "pytest-html",
+    "highspy~=1.5.3",
+    "tox",
+    "sphinx",
+]
+
+gurobi = [
+    "gurobipy~=13.0.2",
+]
+highs = [
+    "highspy~=1.5.3",
+]
+
+[project.scripts]
+pyzefir = "pyzefir.cli.runner:cli_run"
+structure-creator = "pyzefir.structure_creator.cli.cli_wrapper:run_structure_creator_cli"
+
+[tool.setuptools.dynamic]
+version = {attr = "pyzefir.__version__"}
+
+# ---------------- BUILD ----------------
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["pyzefir*"]
+exclude = ["docs*", "tests*"]
+
+# ---------------- PYTEST ----------------
+[tool.pytest.ini_options]
+
+minversion = "7.0"
+addopts = "-ra -q --cov=pyzefir --cov-report=term-missing --cov-fail-under=80 --numprocesses=10"
+testpaths = ["tests"]
+# ---------------- RUFF ----------------
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["D", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ALL"]
+
+
+# ---------------- MYPY ----------------
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = false
