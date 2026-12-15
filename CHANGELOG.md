@@ -1,78 +1,40 @@
 # Changelog
 
-## [0.6.0] - 2026-12-15
+## [0.7.0] - 2026-12-15
 
 ### Changes
 - ## CHANGELOG bullets (from checked commits)
-- Refactored cost parameters method
-- Compensation constraint fix, problem with last hour in the interval
-- fix hash commit dump to dump only when flag is passed
-- Fixed aggregation build and life time
 
-### CI
-- add priv-pub release workflows, addition RUN TESTS Variable
-- add priv-pub release workflows (model A)
+### Bug Fixes
+- fix CHANGELOG 2
 
 ### Features
+- Update CHANGELOG
+
+## [0.6.0] - 2026-12-15
+
+### Features
+- **Disjunctive Generation and Capacity**: Added support for grouping generators into tagged left/right alternatives and enforcing mutually exclusive generation or installed capacity. Disjunctive generation supports `milp`, `cleaning`, `simple_linearization`, `even`, and `odd` methods; disjunctive capacity supports `milp`.
+- **Advanced Storage Switching Methods**: Extended `generation_load_method` for storage types with `cleaning`, `simple_linearization`, `even`, and `odd` methods in addition to `milp`, preventing simultaneous charging and discharging through iterative or Fourier-based linearizations.
+- **Fourier-Based Linearization**: Added optional `parameters.fourier_data` configuration for loading Fourier transform settings from an Excel workbook selected by the configured hour-sample length.
+- **Disjunctive Configuration Validation**: Added network validation for disjunctive generator definitions, including allowed methods, consistent methods within a tag, valid `left`/`right` labels, and the presence of units on both sides of every tag.
 - Update documentation
-- New representation of Clifford algebra, linear iteration methods update
 - Allow optional spreadsheet
 - Config snapshot feature
 - **objective builder,network aggregator:** update discount rate logic
-- Add documentation and docstrings to project
-- Add parameters to not raises exception, just log error during network validation
-- Add optional milp implementation to chosen storage types
-- Add Option of disabling dump energy for certain generator types
-- Add Load shifting new features
-- Add possibility assign capacity bound to all aggregates or just specific aggregate or agg
-- Add dump gurobi solver params after calc
-- Add LP dump for models
-- Add binary exporter (FeatherExporter)
-- Add ens penalization per energy type to model
-- Add GitInfoDumper
-- Add MR description templates and update sqush commit message template at gitlab
-- Change emission reduction type and handle creation of energytype to get always pd.Series based on float and n years
-- new gurobi version MR changed: 1. Updated gurobi ver from 10 to 11
-- Add loggers to structure creator and validate input data files
-- Add the option to pass efficiency for generator type as a series from new xlsx file generator type efficiency
-- Add solutions regarding the care of solar configurations and fix realated with initialize the computation process directly through the python libraries
-- Add generator biding attribute to Generator class and handle it in model constraints also handle generator binding in structure creator
-
-### Documentation
-- Update changelog after merge with branch to merge
-- remove licenses.
 
 ### Chores
-- add flags that can switch on/off discount rates.
-- fix info dumper for tests
-- fix to numpy() for emmission fee
-- Include discount objective builders in scenario parameters
 - add discount factors to objectives builders
 - add discount objective builders flags to config read, update OptConfig
 - ruff format changes.
 
 ### Bug Fixes
+- **Discount Rate** - The discount rate is now being taken into account when calculating objective functions.
+- **Discount Rate Aggregation**: Changed the aggregation method for `discount_rate` from arithmetic mean to compounded rate calculation.
+- **Storage MILP Bounds**: Replaced the fixed large upper bound used by storage MILP switching constraints with capacity-based bounds derived from configured global and local storage limits.
+- **Switching Methods**: Unified generator disjunctive and storage generation/load method names under the shared `AllowedSwitchingMethods` set.
 - write git info file when repository metadata is unavailable
 - **test custom solver args:** Fix tests to work on different envs
-- Changing license from AGPL3 to MIT
-- Add independ in technology order in cost parameters
-- Storage results dump
-- Change capacity bound validator left coeff
-- wrong name printed in exception
-- [Computational Engine Memory Complexity Optimization]
-- explicitly dump sol file for Gurobi
-- add if when pivot df is empty
-- update changelong
-- switch max with min in energy element parser
-- Split capex dump into global and local
-- Fix sc inner lines
-- Add transmission loss and transmission fee to inner lines
-- Add to config flag which indicates to store xlsx results or not \[optional flag\]
-- Changed matrix indexing in capex constraints
-- Update docs
-- Set generator type efficiency as optional xlsx
-- Not forcing a spreadsheet named "LBS TO SUBSYSTEMS" in the configuration.xlsx file in structure creator
-- Adding variable casting to the appropriate attribute related to typing in a given Network Element class while the parser is running.
 
 ### Tests
 - fix issue when comparing different files copied from other OS
@@ -83,31 +45,6 @@
 - Ens penalty cost in config, no numeric tolerance in constraints
 - Add new dsr validatation to NetworkValidatior and extend shift minus and shift plus parameters placeholders into bus range.
 
-# CHANGELOG
-
-All notable changes to this project will be documented in this file.
-
-The format is based on **Keep a Changelog**  
-https://keepachangelog.com/en/1.1.0/
-
-This project adheres to **Semantic Versioning**  
-https://semver.org/
-
----
-
-## [Unreleased] - 2026-08-25
-
-### Added
-- **Disjunctive Generation and Capacity**: Added support for grouping generators into tagged left/right alternatives and enforcing mutually exclusive generation or installed capacity. Disjunctive generation supports `milp`, `cleaning`, `simple_linearization`, `even`, and `odd` methods; disjunctive capacity supports `milp`.
-- **Advanced Storage Switching Methods**: Extended `generation_load_method` for storage types with `cleaning`, `simple_linearization`, `even`, and `odd` methods in addition to `milp`, preventing simultaneous charging and discharging through iterative or Fourier-based linearizations.
-- **Fourier-Based Linearization**: Added optional `parameters.fourier_data` configuration for loading Fourier transform settings from an Excel workbook selected by the configured hour-sample length.
-- **Disjunctive Configuration Validation**: Added network validation for disjunctive generator definitions, including allowed methods, consistent methods within a tag, valid `left`/`right` labels, and the presence of units on both sides of every tag.
-
-### Changed
-- **Discount Rate** - The discount rate is now being taken into account when calculating objective functions.
-- **Discount Rate Aggregation**: Changed the aggregation method for `discount_rate` from arithmetic mean to compounded rate calculation.
-- **Storage MILP Bounds**: Replaced the fixed large upper bound used by storage MILP switching constraints with capacity-based bounds derived from configured global and local storage limits.
-- **Switching Methods**: Unified generator disjunctive and storage generation/load method names under the shared `AllowedSwitchingMethods` set.
 
 ## [0.5.0] - 2024-12-16
 
@@ -167,7 +104,7 @@ https://semver.org/
 - Added optional parameter generator_capacity_cost in config file; if set to 'netto', capex and opex is calculated from installed power, if set to 'brutto', capex is calculated from "brutto" power (power in fuel); by default generator_capacity_cost is set to 'brutto'. Note: power (in both: model input and model output) is still “brutto” power (in fuel, not installed power).
 - Function for aggregating years. The level of aggregation can be set using the "n_years_aggregation" parameter in the config file. Method for calculating values for aggregates can be set using the "aggregation_method" parameter.
 - Added new feature - capacity bound. It allows user to add a constraint of the type P_A <= P_B, where P_A and P_B is a capacity of two generators or storages. It can be added via the Network class (Network.capacity_bounds) or by specifying Capacity Bounds tab in the excel containing scenario data. Capacity Bound sheet should contain 4 columns: left_tech, sense, right_tech and (optional) left_coeff. Columns left_tech and right_tech are references to technology names specified in sheets: structure / Generators or structure / Storages. Column sense can have two values EQ or LEQ, which means (equal) or (less equal). Last column, left_coeff can be left empty, by default is set to 1.0, it contains the coefficient. For each row, the following constraint is added to the model: CAP_{left_tech} * coeff <sense> CAP_{right_tech}, where <sense> can be = or <=.
-- Added feature that allows user to specify the type of generation fraction constraint. There are two types: ‘yearly’ or ‘hourly’. If set to ‘yearly’, fraction is computed for whole year, if it is set to ‘hourly', constraint for generation_fraction is added for each hour.
+- Added feature that allows user to specify the type of generation fraction constraint. There are two types: `yearly` or `hourly`. If set to `yearly`, fraction is computed for whole year, if it is set to `hourly`, constraint for generation_fraction is added for each hour.
 
 
 ### Fixed
